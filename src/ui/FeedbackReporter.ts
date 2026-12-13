@@ -254,11 +254,14 @@ export class FeedbackReporter {
         const data = await response.json();
         const issueNum = data.issueNumber ? ` (#${data.issueNumber})` : '';
         this.showStep3(`Je feedback is ontvangen${issueNum}. Dankjewel! We kijken ernaar.`);
+      } else if (response.status === 429) {
+        this.showStep3('Je hebt het afgelopen uur al veel meldingen gestuurd. Probeer het over een uur opnieuw.');
       } else {
-        this.showStep3('Feedback opgeslagen. Bedankt voor je hulp!');
+        // De melding is niet aangekomen: zeg dat eerlijk, in plaats van te bedanken voor iets dat verloren ging.
+        this.showStep3('Je feedback is niet aangekomen: de feedbackdienst is even niet bereikbaar. Probeer het later opnieuw.');
       }
     } catch {
-      // Network error -- still thank the user
+      // Network error
       this.showStep3('Kon de feedback niet verzenden (geen verbinding). Probeer het later opnieuw.');
     }
   }

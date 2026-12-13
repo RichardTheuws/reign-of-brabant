@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.66.7] - 2026-12-13 — Feedback-dienst als container op Hetzner
+
+### Added
+- **`rob-feedback`**: de feedback-dienst (`server/feedback`, maakt van een melding uit het spel een GitHub-issue) draait als container op Hetzner (`theuws-prod:/srv/apps/rob-feedback`, netwerk `webnet`, geen poort naar buiten, healthcheck, draait als gebruiker `node`). Caddy stuurt `/api/feedback/*` ernaartoe. Op de M4 draaide de dienst buiten Docker en gaf hij al 502.
+- **`scripts/deploy-feedback.sh`**: deployt alleen de gepushte `main` van `server/feedback` (gedeelde `deploy-hetzner-lib.sh`), bouwt op de server en controleert `/api/feedback/health`. Het `.env` met `GITHUB_TOKEN` staat alleen op de server en wordt niet aangeraakt.
+
+### Fixed
+- **Een melding met screenshot ging altijd verloren.** De screenshot ging als data-URI van een paar MB in de tekst van het issue; GitHub weigert alles boven 65.536 tekens (422) en toont data-URI's niet. De screenshot gaat niet meer mee; het issue vermeldt dat er een was. Titel en beschrijving worden afgekapt op de grenzen van GitHub.
+- **Het formulier bedankte voor meldingen die niet aankwamen** ("Feedback opgeslagen"). Bij een fout staat er nu dat de melding niet is aangekomen; bij te veel meldingen dat het over een uur weer kan.
+- Een melding zonder beschrijving (het formulier vraagt er bij lof niet om) wordt niet meer geweigerd.
+- Zonder token antwoordt de dienst 503 in plaats van 500; een weigering van GitHub geeft 502.
+- De limiet van 10 meldingen per uur telt op `CF-Connecting-IP`. Het eerste adres uit `X-Forwarded-For` kon de bezoeker zelf meesturen.
+
+### Tests
+- `feedback-service`: 11 tests, waaronder een screenshot van 3 MB (productieformaat) die binnen de grens van GitHub moet blijven.
+
 ## [0.66.6] - 2026-11-10 — Deploy stuurt alleen gewijzigde bestanden
 
 ### Fixed

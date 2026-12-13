@@ -1,16 +1,27 @@
+# Feedback-dienst van reign-of-brabant.nl op Hetzner (theuws-prod:/srv/apps/rob-feedback).
+# Caddy bereikt de container over webnet (rob-feedback:3007); er is geen poort naar buiten.
+# .env staat alleen op de server: GITHUB_TOKEN (fine-grained, alleen Issues: write op deze repo).
 services:
-  feedback-api:
+  rob-feedback:
     build: .
-    container_name: rob-feedback-api
+    container_name: rob-feedback
+    image: rob-feedback:latest
     restart: unless-stopped
-    ports:
-      - "3007:3007"
+    env_file:
+      - path: .env
+        required: false
     environment:
-      - GITHUB_TOKEN=${GITHUB_TOKEN}
       - GITHUB_REPO=${GITHUB_REPO:-RichardTheuws/reign-of-brabant}
       - PORT=3007
+      - NODE_ENV=production
     networks:
       - webnet
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3007/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
 networks:
   webnet:

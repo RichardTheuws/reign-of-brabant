@@ -1,4 +1,5 @@
 import express from 'express';
+import { buildIssue, clientIp, VALID_CATEGORIES } from './lib.js';
 
 const app = express();
 const PORT = process.env.PORT || 3007;
@@ -6,7 +7,6 @@ const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const GITHUB_REPO = process.env.GITHUB_REPO || 'RichardTheuws/reign-of-brabant';
 const GITHUB_API = `https://api.github.com/repos/${GITHUB_REPO}/issues`;
 
-const VALID_CATEGORIES = ['bug', 'balance', 'feature', 'praise'];
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
@@ -57,7 +57,7 @@ app.use((req, res, next) => {
 // --- Health check ---
 
 app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'rob-feedback-api' });
+  res.json({ status: 'ok', service: 'rob-feedback', github: GITHUB_TOKEN ? 'configured' : 'missing-token' });
 });
 
 // --- POST /report ---
@@ -65,7 +65,7 @@ app.get('/health', (_req, res) => {
 app.post('/report', async (req, res) => {
   try {
     // Rate limit
-    const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip;
+    const ip = clientIp(req.headers, req.ip);
     if (!checkRateLimit(ip)) {
       return res.status(429).json({
         success: false,
@@ -80,8 +80,9 @@ app.post('/report', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Titel is verplicht.' });
     }
 
-    if (!description || typeof description !== 'string' || description.trim().length === 0) {
-      return res.status(400).json({ success: false, error: 'Beschrijving is verplicht.' });
+    // Een melding met alleen een titel is ook bruikbaar (het formulier vraagt bij lof geen tekst).
+    if (description != null && typeof description !== 'string') {
+      return res.status(400).json({ success: false, error: 'Beschrijving moet tekst zijn.' });
     }
 
     if (!category || !VALID_CATEGORIES.includes(category)) {
@@ -91,20 +92,20 @@ app.post('/report', async (req, res) => {
       });
     }
 
-    // Build issue body
-    const body = formatIssueBody({
+    // Zonder token kan de dienst niets: 503, zodat het formulier eerlijk meldt dat het niet lukte.
+    if (!GITHUB_TOKEN) {
+      console.error('[feedback] GITHUB_TOKEN is not set');
+      return res.status(503).json({ success: false, error: 'Feedback is tijdelijk niet beschikbaar.' });
+    }
+
+    const issuePayload = buildIssue({
+      title,
+      description,
       category,
-      description: description.trim(),
       gameState: gameState || {},
       screenshot,
       userAgent: req.headers['user-agent'] || 'onbekend'
     });
-
-    // Create GitHub Issue
-    if (!GITHUB_TOKEN) {
-      console.error('[feedback] GITHUB_TOKEN is not set');
-      return res.status(500).json({ success: false, error: 'Server configuratiefout.' });
-    }
 
     const ghResponse = await fetch(GITHUB_API, {
       method: 'POST',
@@ -114,17 +115,13 @@ app.post('/report', async (req, res) => {
         'X-GitHub-Api-Version': '2022-11-28',
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        title: `[${capitalize(category)}] ${title.trim()}`,
-        body,
-        labels: ['player-report', category]
-      })
+      body: JSON.stringify(issuePayload)
     });
 
     if (!ghResponse.ok) {
       const errorText = await ghResponse.text();
       console.error(`[feedback] GitHub API error ${ghResponse.status}: ${errorText}`);
-      return res.status(500).json({ success: false, error: 'Kon issue niet aanmaken.' });
+      return res.status(502).json({ success: false, error: 'Kon issue niet aanmaken.' });
     }
 
     const issue = await ghResponse.json();
@@ -141,70 +138,6 @@ app.post('/report', async (req, res) => {
     return res.status(500).json({ success: false, error: 'Er ging iets mis. Probeer het later opnieuw.' });
   }
 });
-
-// --- Helpers ---
-
-function capitalize(str) {
-  return str.charAt(0).toUpperCase() + str.slice(1);
-}
-
-function formatIssueBody({ category, description, gameState, screenshot, userAgent }) {
-  const gs = gameState;
-  const stats = gs.stats || {};
-  const browser = gs.browser || {};
-  const version = gs.version || 'onbekend';
-  const faction = gs.faction || 'onbekend';
-  const difficulty = gs.difficulty || 'onbekend';
-  const elapsed = gs.elapsedSeconds != null ? `${gs.elapsedSeconds}s` : 'onbekend';
-  const mission = gs.mission || 'Schermutsel';
-  const unitsProduced = stats.unitsProduced ?? '?';
-  const unitsLost = stats.unitsLost ?? '?';
-  const enemiesKilled = stats.enemiesKilled ?? '?';
-  const resolution = browser.resolution || 'onbekend';
-
-  let body = `## ${capitalize(category)}: Speler Rapport
-
-### Beschrijving
-${description}
-
-### Game State
-| | |
-|---|---|
-| Versie | v${version} |
-| Factie | ${faction} |
-| Moeilijkheid | ${difficulty} |
-| Speeltijd | ${elapsed} |
-| Missie | ${mission} |
-
-### Stats
-- Eenheden getraind: ${unitsProduced}
-- Verloren: ${unitsLost}
-- Vijanden verslagen: ${enemiesKilled}
-
-### Browser
-${userAgent}
-${resolution}`;
-
-  if (screenshot && typeof screenshot === 'string' && screenshot.length > 100) {
-    // screenshot may be a full data URI or raw base64
-    const imgSrc = screenshot.startsWith('data:') ? screenshot : `data:image/png;base64,${screenshot}`;
-    body += `
-
-<details>
-<summary>Screenshot</summary>
-
-![screenshot](${imgSrc})
-
-</details>`;
-  }
-
-  body += `
-
----
-*Ingediend via in-game feedback systeem*`;
-
-  return body;
-}
 
 // --- Start ---
 
