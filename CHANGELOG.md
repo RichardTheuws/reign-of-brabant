@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.66.8] - 2026-12-13 — Feedback geven werkt ook vanuit het hoofdmenu
+
+### Fixed
+- **"Feedback geven" in het hoofdmenu deed niets.** Het venster stond binnen de spel-HUD, en die is in het menu verborgen. Het venster hangt nu direct onder de UI-laag en ligt boven het menu en de HUD. Gevonden bij de testmelding voor de nieuwe feedback-dienst.
+
+### Tests
+- UAT-03: het formulier opent vanuit het hoofdmenu, ligt bovenop, en meldt bij een 503 dat de melding niet is aangekomen.
+
 ## [0.66.7] - 2026-12-13 — Feedback-dienst als container op Hetzner
 
 ### Added

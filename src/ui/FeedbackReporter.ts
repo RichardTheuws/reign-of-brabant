@@ -98,6 +98,11 @@ export class FeedbackReporter {
     this.modal = document.getElementById('feedback-modal');
     if (!this.modal) return;
 
+    // Het venster staat in de markup binnen #game-hud, en die is in het hoofdmenu verborgen: "Feedback geven"
+    // in het menu deed daardoor niets. Als direct kind van #ui-overlay is het in menu en spel zichtbaar.
+    const overlay = document.getElementById('ui-overlay');
+    if (overlay && this.modal.parentElement !== overlay) overlay.appendChild(this.modal);
+
     // Category buttons
     const catButtons = this.modal.querySelectorAll('.feedback-cat');
     catButtons.forEach((btn) => {
