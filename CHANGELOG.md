@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.66.9] - 2026-12-20 — Meshy-scripts naar Meshy 7.5
+
+### Changed
+- `scripts/generate_v6_models.sh`, `generate_bundle5b.sh`, `regen_manager_mesh_portrait.py` en `regen_randstad_barracks.py` roepen `meshy/v7.5/...` aan op fal in plaats van `fal-ai/meshy/v6/...`: Meshy 6 stopt op 28-01-2027. `art_style` is weg (niet meer in het schema); `should_remesh: true` staat overal aan, want op 7.5 negeert Meshy anders `target_polycount`.
+- In dezelfde scripts stonden al lokale padcorrecties (`~/Documents/games` naar `~/Developer/games`); die gaan mee.
+
 ## [0.66.8] - 2026-12-13 — Feedback geven werkt ook vanuit het hoofdmenu
 
 ### Fixed

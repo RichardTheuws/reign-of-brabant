@@ -1,9 +1,9 @@
 #!/bin/bash
 # =============================================================================
-# Reign of Brabant -- Meshy v6 Image-to-3D Model Generator
+# Reign of Brabant -- Meshy 7.5 Image-to-3D Model Generator
 # =============================================================================
 # Uses concept art as reference for high-quality 3D model generation.
-# Meshy v6 via fal.ai synchronous endpoint.
+# Meshy 7.5 via fal.ai synchronous endpoint.
 #
 # Usage: bash scripts/generate_v6_models.sh [model_key]
 #   No args = generate all models
@@ -18,7 +18,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 OUTPUT_DIR="$PROJECT_DIR/assets/models/v02"
 FACTIONS_DIR="$PROJECT_DIR/assets/factions"
-ENV_FILE="/Users/richardtheuws/Documents/games/.env"
+ENV_FILE="/Users/richardtheuws/Developer/games/.env"
 LOG_FILE="$PROJECT_DIR/scripts/meshy_v6_generation.log"
 
 # Load API key
@@ -37,7 +37,7 @@ fi
 mkdir -p "$OUTPUT_DIR/brabanders" "$OUTPUT_DIR/randstad" "$OUTPUT_DIR/shared"
 > "$LOG_FILE"
 
-echo "=== Meshy v6 Image-to-3D Generator ==="
+echo "=== Meshy 7.5 Image-to-3D Generator ==="
 echo "API Key: ${FAL_AI_KEY:0:10}..."
 echo "Output: $OUTPUT_DIR"
 echo ""
@@ -65,15 +65,15 @@ generate_from_image() {
 {
     "image_url": "$data_uri",
     "prompt": "$prompt",
-    "art_style": "realistic",
-    "target_polycount": 15000
+    "target_polycount": 15000,
+    "should_remesh": true
 }
 PAYLOAD_EOF
 
-    # Call Meshy v6 via fal.ai (synchronous — blocks until done, 2-5 min)
+    # Call Meshy 7.5 via fal.ai (synchronous — blocks until done, 2-5 min)
     local response
     response=$(curl -s --max-time 600 \
-        "https://fal.run/fal-ai/meshy/v6/image-to-3d" \
+        "https://fal.run/meshy/v7.5/image-to-3d" \
         -H "Authorization: Key $FAL_AI_KEY" \
         -H "Content-Type: application/json" \
         -d @"$tmp_payload" 2>&1)
@@ -122,13 +122,13 @@ generate_from_text() {
 
     local response
     response=$(curl -s --max-time 600 \
-        "https://fal.run/fal-ai/meshy/v6/text-to-3d" \
+        "https://fal.run/meshy/v7.5/text-to-3d" \
         -H "Authorization: Key $FAL_AI_KEY" \
         -H "Content-Type: application/json" \
         -d "{
             \"prompt\": \"$prompt\",
-            \"art_style\": \"realistic\",
-            \"target_polycount\": 15000
+            \"target_polycount\": 15000,
+            \"should_remesh\": true
         }" 2>&1)
 
     local glb_url

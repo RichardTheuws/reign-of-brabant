@@ -5,7 +5,7 @@ Reign of Brabant -- Regenerate Randstad Barracks (auditorium variant).
 Pipeline:
   1. Generate 3 isometric concept variants via Flux Pro v1.1 (queue endpoint).
   2. Save concepts side-by-side for review.
-  3. Submit chosen concept to Meshy v6 image-to-3d (fal.run sync, 2-5 min).
+  3. Submit chosen concept to Meshy 7.5 image-to-3d (fal.run sync, 2-5 min).
   4. Generate painted-vignette portrait via Flux Dev (square_hd).
   5. Write manifest + log.
 
@@ -17,8 +17,8 @@ Usage:
 import os, sys, json, time, base64, urllib.request, urllib.error, threading
 from pathlib import Path
 
-PROJECT = Path("/Users/richardtheuws/Documents/games/reign-of-brabant")
-ENV_FILE = Path("/Users/richardtheuws/Documents/games/.env")
+PROJECT = Path("/Users/richardtheuws/Developer/games/reign-of-brabant")
+ENV_FILE = Path("/Users/richardtheuws/Developer/games/.env")
 CONCEPTS_DIR = PROJECT / "public/assets/concepts/buildings"
 MODELS_DIR = PROJECT / "public/assets/models/v02/randstad"
 PORTRAITS_DIR = PROJECT / "public/assets/portraits/buildings"
@@ -181,15 +181,14 @@ def gen_mesh(variant_idx):
     payload = {
         "image_url": data_uri,
         "prompt": mesh_prompt,
-        "art_style": "realistic",
         "target_polycount": 18000,
         "should_remesh": True,
         "should_texture": True,
     }
-    print("Submitting to Meshy v6 (fal.run sync, 2-5 min)...")
+    print("Submitting to Meshy 7.5 (fal.run sync, 2-5 min)...")
     t0 = time.time()
     req = urllib.request.Request(
-        "https://fal.run/fal-ai/meshy/v6/image-to-3d",
+        "https://fal.run/meshy/v7.5/image-to-3d",
         data=json.dumps(payload).encode(),
         headers=HEADERS_JSON,
         method="POST",

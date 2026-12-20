@@ -1,13 +1,13 @@
 #!/bin/bash
 # =============================================================================
-# Reign of Brabant -- Bundle 5B: Meshy v6 Image-to-3D batch (11 GLBs)
+# Reign of Brabant -- Bundle 5B: Meshy 7.5 Image-to-3D batch (11 GLBs)
 # =============================================================================
 # Generates 11 building GLBs from concept-art PNGs in
 # public/assets/concepts/buildings/. Replaces lumbercamp/blacksmith stand-ins.
 #
 # Pipeline per GLB (proven in generate_v6_models.sh):
 #   1. base64 PNG  -> data-URI  -> tmp payload file
-#   2. POST sync to https://fal.run/fal-ai/meshy/v6/image-to-3d
+#   2. POST sync to https://fal.run/meshy/v7.5/image-to-3d
 #   3. Extract model_glb.url OR model_urls.glb.url (response shape varies)
 #   4. Download GLB, sanity check size > 50KB
 #   5. Retry once on failure
@@ -22,11 +22,11 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 CONCEPTS_DIR="$PROJECT_DIR/public/assets/concepts/buildings"
 OUTPUT_DIR="$PROJECT_DIR/public/assets/models/v02"
-ENV_FILE="/Users/richardtheuws/Documents/games/.env"
+ENV_FILE="/Users/richardtheuws/Developer/games/.env"
 LOG_FILE="$PROJECT_DIR/scripts/bundle5b_generation.log"
 STATUS_FILE="$PROJECT_DIR/scripts/bundle5b_status.json"
 
-# Load FAL_AI_KEY (Meshy v6 runs via fal.ai, not direct Meshy API)
+# Load FAL_AI_KEY (Meshy 7.5 runs via fal.ai, not direct Meshy API)
 if [ -z "${FAL_AI_KEY:-}" ]; then
     if [ -f "$ENV_FILE" ]; then
         FAL_AI_KEY=$(grep '^FAL_AI_KEY=' "$ENV_FILE" | cut -d= -f2)
@@ -45,7 +45,7 @@ mkdir -p \
     "$OUTPUT_DIR/belgen"
 
 > "$LOG_FILE"
-echo "=== Bundle 5B -- Meshy v6 Image-to-3D Generator ==="
+echo "=== Bundle 5B -- Meshy 7.5 Image-to-3D Generator ==="
 echo "API Key: ${FAL_AI_KEY:0:10}..."
 echo "Concepts: $CONCEPTS_DIR"
 echo "Output:   $OUTPUT_DIR"
@@ -87,7 +87,6 @@ with open(uri_path) as f:
 payload = {
     "image_url": data_uri,
     "prompt": prompt,
-    "art_style": "realistic",
     "target_polycount": 18000,
     "should_remesh": True,
     "should_texture": True
@@ -106,7 +105,7 @@ PYEOF
     http_code=$(curl -s --max-time 600 \
         -o "$response_file" \
         -w "%{http_code}" \
-        "https://fal.run/fal-ai/meshy/v6/image-to-3d" \
+        "https://fal.run/meshy/v7.5/image-to-3d" \
         -H "Authorization: Key $FAL_AI_KEY" \
         -H "Content-Type: application/json" \
         -d @"$tmp_payload" 2>/dev/null)

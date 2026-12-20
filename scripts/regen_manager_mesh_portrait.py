@@ -6,7 +6,7 @@ Pipeline:
   1. Generate Flux Dev concept reference (1024x1024) of a Randstad Manager
      in PAINTED-REALISTIC style matching Stagiair / Consultant — explicit
      "match style" anchors so the new mesh isn't grover/cartoony anymore.
-  2. Submit reference to Meshy v6 image-to-3d (fal.run sync) for the GLB.
+  2. Submit reference to Meshy 7.5 image-to-3d (fal.run sync) for the GLB.
   3. Generate painted-vignette portrait (Flux Dev `square_hd` -> 512x512 PNG)
      using the same painted-RPG-card-art template as the other Randstad
      unit portraits (`randstad-worker.png`, `randstad-ranged.png`).
@@ -22,15 +22,15 @@ Backups: existing files are copied to `<name>.bak.<ext>` before overwrite.
 
 Usage:
   python3 scripts/regen_manager_mesh_portrait.py concept   # Flux Dev concept
-  python3 scripts/regen_manager_mesh_portrait.py mesh      # Meshy v6
+  python3 scripts/regen_manager_mesh_portrait.py mesh      # Meshy 7.5
   python3 scripts/regen_manager_mesh_portrait.py portrait  # Flux Dev portrait
   python3 scripts/regen_manager_mesh_portrait.py all       # all three in sequence
 """
 import os, sys, json, time, base64, shutil, urllib.request, urllib.error
 from pathlib import Path
 
-PROJECT = Path("/Users/richardtheuws/Documents/games/reign-of-brabant")
-ENV_FILE = Path("/Users/richardtheuws/Documents/games/.env")
+PROJECT = Path("/Users/richardtheuws/Developer/games/reign-of-brabant")
+ENV_FILE = Path("/Users/richardtheuws/Developer/games/.env")
 CONCEPT_DIR = PROJECT / "public/assets/concepts/units"
 MODELS_DIR = PROJECT / "public/assets/models/v02/randstad"
 PORTRAIT_PATH = PROJECT / "public/assets/portraits/randstad-infantry.png"
@@ -178,15 +178,14 @@ def gen_mesh():
     payload = {
         "image_url": data_uri,
         "prompt": MESH_PROMPT,
-        "art_style": "realistic",
         "target_polycount": 14000,  # < 15000 budget
         "should_remesh": True,
         "should_texture": True,
     }
-    print("Submitting to Meshy v6 (fal.run sync, 2-7 min)...")
+    print("Submitting to Meshy 7.5 (fal.run sync, 2-7 min)...")
     t0 = time.time()
     req = urllib.request.Request(
-        "https://fal.run/fal-ai/meshy/v6/image-to-3d",
+        "https://fal.run/meshy/v7.5/image-to-3d",
         data=json.dumps(payload).encode(),
         headers=HEADERS_JSON,
         method="POST",
