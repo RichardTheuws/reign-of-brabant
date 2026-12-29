@@ -28,7 +28,7 @@
 1. `/session-start` — laadt context, runt UAT/typecheck baseline.
 2. Lees deze plan-file + `BACKLOG.md`.
 3. `npm test` — bevestig 1152 groen.
-4. Bevestig Meshy Studio API-key in `.env` (`MESHY_API_KEY`). Per memory: gebruik **altijd v6 production image-to-3D**, **nooit preview**.
+4. Bevestig Meshy Studio API-key in `.env` (`MESHY_STUDIO_API_KEY`). Per memory: gebruik **altijd v6 production image-to-3D**, **nooit preview**.
 5. Test 1 baseline Meshy v6 call (sync endpoint) om credits/quota te valideren.
 
 ---

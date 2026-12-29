@@ -6,7 +6,7 @@
 # Usage: bash scripts/generate_meshy_models.sh
 #
 # Requires: curl, jq
-# API Key: reads from MESHY_API_KEY env var or ../.env
+# API Key: reads from MESHY_STUDIO_API_KEY env var or ../.env
 # =============================================================================
 
 set -euo pipefail
@@ -17,19 +17,18 @@ OUTPUT_DIR="$PROJECT_DIR/assets/models/v01"
 ENV_FILE="/Users/richardtheuws/Documents/games/.env"
 
 # Load API key
-if [ -z "${MESHY_API_KEY:-}" ]; then
+if [ -z "${MESHY_STUDIO_API_KEY:-}" ]; then
     if [ -f "$ENV_FILE" ]; then
-        MESHY_API_KEY=$(grep '^MESHY_API_KEY=' "$ENV_FILE" | cut -d= -f2)
+        MESHY_STUDIO_API_KEY=$(grep '^MESHY_STUDIO_API_KEY=' "$ENV_FILE" | cut -d= -f2)
     fi
 fi
 
-if [ -z "${MESHY_API_KEY:-}" ]; then
-    echo "ERROR: MESHY_API_KEY not found"
+if [ -z "${MESHY_STUDIO_API_KEY:-}" ]; then
+    echo "ERROR: MESHY_STUDIO_API_KEY not found"
     exit 1
 fi
 
 echo "=== Meshy Text-to-3D Model Generator ==="
-echo "API Key: ${MESHY_API_KEY:0:10}..."
 echo "Output: $OUTPUT_DIR"
 echo ""
 
@@ -47,7 +46,7 @@ submit_task() {
 
     local response
     response=$(curl -s --max-time 30 "https://api.meshy.ai/openapi/v2/text-to-3d" \
-        -H "Authorization: Bearer $MESHY_API_KEY" \
+        -H "Authorization: Bearer $MESHY_STUDIO_API_KEY" \
         -H "Content-Type: application/json" \
         -d "{
             \"mode\": \"preview\",
@@ -83,7 +82,7 @@ poll_and_download() {
     while [ $elapsed -lt $max_wait ]; do
         local status_response
         status_response=$(curl -s --max-time 15 "https://api.meshy.ai/openapi/v2/text-to-3d/$task_id" \
-            -H "Authorization: Bearer $MESHY_API_KEY" 2>&1)
+            -H "Authorization: Bearer $MESHY_STUDIO_API_KEY" 2>&1)
 
         local status progress
         status=$(echo "$status_response" | python3 -c "import sys,json; print(json.load(sys.stdin).get('status','UNKNOWN'))" 2>/dev/null || echo "UNKNOWN")

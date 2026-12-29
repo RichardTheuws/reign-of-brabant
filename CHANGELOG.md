@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.66.12] - 2026-12-29 — Eén naam voor de Meshy-sleutel
+
+### Changed
+- `scripts/meshy_batch_generate.py` en `scripts/generate_meshy_models.sh` lezen `MESHY_STUDIO_API_KEY`, net als alle andere Meshy-scripts. De oude naam `MESHY_API_KEY` wees naar de ingetrokken sleutel en is weg.
+- `generate_meshy_models.sh` toont het begin van de sleutel niet meer in de uitvoer.
+
 ## [0.66.11] - 2026-12-29 — Cloudflare-token uit de sleutelhanger
 
 ### Changed
