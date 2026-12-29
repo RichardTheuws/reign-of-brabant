@@ -13,7 +13,7 @@ import time
 import urllib.request
 import urllib.error
 
-API_KEY = "msy_YcImnRXoFgoVIbN3F1mHRAFdZgUHnIElaSC7"
+API_KEY = os.environ.get("MESHY_API_KEY", "")
 BASE_URL = "https://api.meshy.ai/openapi/v2/text-to-3d"
 PROJECT_DIR = "/Users/richardtheuws/Documents/games/reign-of-brabant"
 OUTPUT_DIR = f"{PROJECT_DIR}/assets/models/v01"
@@ -108,6 +108,9 @@ def download_file(url, output_path):
 
 
 def main():
+    if not API_KEY:
+        sys.exit("ERROR: MESHY_API_KEY is not set. Run: MESHY_API_KEY=... python3 scripts/meshy_batch_generate.py")
+
     print("=" * 60)
     print("Meshy Batch Model Generator - Reign of Brabant v0.1")
     print("=" * 60)

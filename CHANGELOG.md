@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.66.10] - 2026-12-29 — Meshy-sleutel uit de code
+
+### Security
+- `scripts/meshy_batch_generate.py` had een Meshy-sleutel hard in de code, in deze openbare repo. Meshy heeft die sleutel ingetrokken. Het script leest nu `MESHY_API_KEY` uit de omgeving en stopt met een duidelijke melding als die ontbreekt. De git-historie is niet herschreven.
+- `docs/MESHY-GENERATION-PLAN.md` noemt het sleutelformaat niet meer, zodat een zoekactie op de prefix leeg blijft; `*.bak` staat in `.gitignore`.
+
 ## [0.66.9] - 2026-12-20 — Meshy-scripts naar Meshy 7.5
 
 ### Changed

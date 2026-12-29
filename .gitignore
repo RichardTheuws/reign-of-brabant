@@ -3,6 +3,7 @@ dist/
 .env
 .DS_Store
 *.listing
+*.bak
 
 # macOS Finder duplicates ("file 2.ext", "file 3.ext")
 * 2.*

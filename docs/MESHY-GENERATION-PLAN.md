@@ -28,7 +28,6 @@
 
 **Base URL**: `https://api.meshy.ai/openapi/`
 **API Key**: Stored in `/Users/richardtheuws/Documents/games/.env` as `MESHY_STUDIO_API_KEY`
-**Key Format**: `msy_<random-string>`
 **Protocol**: HTTPS required (HTTP 301 redirects to HTTPS)
 **Auth Method**: Bearer token in Authorization header
 
