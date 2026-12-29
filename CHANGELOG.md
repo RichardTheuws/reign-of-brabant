@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.66.11] - 2026-12-29 — Cloudflare-token uit de sleutelhanger
+
+### Changed
+- `hz_cf_token` in `scripts/deploy-hetzner-lib.sh` leest het purge-token eerst uit de sleutelhanger van de MacBook (item `cloudflare-purge`) en valt terug op het gedeelde credentials-bestand zolang dat item er niet is. Overgenomen uit het sjabloon in server-mini-development; de rest van de kopie is gelijk gebleven.
+
 ## [0.66.10] - 2026-12-29 — Meshy-sleutel uit de code
 
 ### Security

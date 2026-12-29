@@ -6,7 +6,7 @@
 # If that check fails, the previous release is swapped back automatically.
 # Building from that checkout (not the working tree) means only reviewed, pushed content goes live; uncommitted work in
 # the repo never ships. Shared steps: scripts/deploy-hetzner-lib.sh (template in server-mini-development, update via
-# /adopt-tooling). The Cloudflare token comes from the shared credentials file, never from this repo (it is public).
+# /adopt-tooling). The Cloudflare token comes from hz_cf_token (keychain or credentials file), never from this repo (it is public).
 #
 #   scripts/deploy.sh               full deploy
 #   scripts/deploy.sh --skip-tests  emergency only: skip the regression gate (the build still type-checks)
@@ -52,7 +52,7 @@ cd "$PROJECT"
 hz_require_pushed_main
 
 # Resolve the purge token before production changes: a missing token must stop the deploy, not leave a stale cache.
-CF_TOKEN=$(hz_cf_token) || hz_die "no Cloudflare token in the credentials file"
+CF_TOKEN=$(hz_cf_token) || hz_die "no Cloudflare token in the keychain or the credentials file"
 
 # A temporary git worktree of the pushed HEAD instead of hz_export_head: same clean content, but the tests that check
 # assets with `git ls-files` need a git checkout.
