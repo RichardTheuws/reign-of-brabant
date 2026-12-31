@@ -74,7 +74,8 @@ app.post('/report', async (req, res) => {
     }
 
     // Validate required fields
-    const { title, description, category, gameState, screenshot } = req.body;
+    // Zonder JSON-content-type is req.body undefined: dat is een ongeldige melding (400), geen serverfout.
+    const { title, description, category, gameState, screenshot } = req.body ?? {};
 
     if (!title || typeof title !== 'string' || title.trim().length === 0) {
       return res.status(400).json({ success: false, error: 'Titel is verplicht.' });

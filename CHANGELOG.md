@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.66.13] - 2026-12-31 — Lek in de feedback-dienst gedicht
+
+### Security
+- `server/feedback`: body-parser 2.2.2 → 2.4.0 (een los verzoek zonder inlog kon de dienst platleggen), in dezelfde `npm update` ook proxy-addr 2.0.7 → 2.0.8 en qs. `npm audit` meldt 0.
+
+### Fixed
+- Een melding zonder JSON-content-type of zonder inhoud gaf 500; nu 400.
+
 ## [0.66.12] - 2026-12-29 — Eén naam voor de Meshy-sleutel
 
 ### Changed
